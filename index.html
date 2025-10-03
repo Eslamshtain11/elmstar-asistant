@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سكرتير المستر</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Login/Register Screen -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-container">
+            <h1 class="auth-title">سكرتير المستر</h1>
+            
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form">
+                <h2>تسجيل الدخول</h2>
+                <form onsubmit="authManager.login(event)">
+                    <div class="form-group">
+                        <label>اسم المستخدم:</label>
+                        <input type="text" id="loginUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور:</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">دخول</button>
+                </form>
+                <p class="auth-switch">ليس لديك حساب؟ <a href="#" onclick="authManager.showRegister()">إنشاء حساب جديد</a></p>
+                <p class="auth-switch">أو <a href="#" onclick="authManager.showGuestLogin()">دخول كضيف</a></p>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="registerForm" class="auth-form" style="display: none;">
+                <h2>إنشاء حساب جديد</h2>
+                <form onsubmit="authManager.register(event)">
+                    <div class="form-group">
+                        <label>الاسم الكامل:</label>
+                        <input type="text" id="registerFullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>اسم المستخدم:</label>
+                        <input type="text" id="registerUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور:</label>
+                        <input type="password" id="registerPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>تأكيد كلمة المرور:</label>
+                        <input type="password" id="registerConfirmPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">إنشاء الحساب</button>
+                </form>
+                <p class="auth-switch">لديك حساب بالفعل؟ <a href="#" onclick="authManager.showLogin()">تسجيل الدخول</a></p>
+            </div>
+            
+            <!-- Guest Login Form -->
+            <div id="guestForm" class="auth-form" style="display: none;">
+                <h2>دخول الضيف</h2>
+                <form onsubmit="authManager.guestLogin(event)">
+                    <div class="form-group">
+                        <label>كود الضيف (4 أرقام):</label>
+                        <input type="text" id="guestCode" maxlength="4" pattern="[0-9]{4}" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">دخول</button>
+                </form>
+                <p class="auth-switch"><a href="#" onclick="authManager.showLogin()">العودة لتسجيل الدخول</a></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="mainApp" style="display: none;">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">
+                    <i class="fas fa-calculator"></i>
+                    سكرتير المستر
+                </h1>
+                <div class="header-actions">
+                    <button class="btn-icon" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <span id="userWelcome" class="user-welcome"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>القائمة الرئيسية</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>الرئيسية</span>
+                </li>
+                <li class="menu-item" data-page="add-payment">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>إضافة دفعة</span>
+                </li>
+                <li class="menu-item" data-page="monthly-report">
+                    <i class="fas fa-file-alt"></i>
+                    <span>كشف الشهر</span>
+                </li>
+                <li class="menu-item" data-page="statistics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>إحصائيات</span>
+                </li>
+                <li class="menu-item" data-page="search">
+                    <i class="fas fa-search"></i>
+                    <span>بحث متقدم</span>
+                </li>
+                <li class="menu-item" data-page="guest-management" id="guestManagementLink">
+                    <i class="fas fa-users"></i>
+                    <span>إدارة أكواد الضيوف</span>
+                </li>
+                <li class="menu-item" data-page="export">
+                    <i class="fas fa-download"></i>
+                    <span>تصدير بيانات</span>
+                </li>
+                <li class="menu-item" onclick="app.exportToExcel()">
+                    <i class="fas fa-file-excel"></i>
+                    <span>تصدير Excel</span>
+                </li>
+                <li class="menu-item" onclick="app.generatePDFReport()">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>تقرير PDF</span>
+                </li>
+                <li class="menu-item" onclick="authManager.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboard">
+                <div class="page-header">
+                    <h2>لوحة التحكم</h2>
+                    <p>مرحباً بك في نظام إدارة سكرتير المستر</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalThisMonth">0 جنيه</h3>
+                            <p>إجمالي الشهر الحالي</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalStudents">0</h3>
+                            <p>عدد الطلاب</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="paymentsThisMonth">0</h3>
+                            <p>دفعات هذا الشهر</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="bestMonth">-</h3>
+                            <p>أفضل شهر</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-payments">
+                    <h3>آخر الدفعات</h3>
+                    <div class="payments-list" id="recentPaymentsList">
+                        <p class="no-data">لا توجد دفعات حتى الآن</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Payment Page -->
+            <div class="page" id="add-payment">
+                <div class="page-header">
+                    <h2>إضافة دفعة جديدة</h2>
+                    <p>سجل دفعة جديدة من أحد الطلاب</p>
+                </div>
+                
+                <form class="payment-form" id="paymentForm">
+                    <div class="form-group">
+                        <label for="studentName">اسم الطالب</label>
+                        <input type="text" id="studentName" name="studentName" required>
+                        <span class="error-message" id="studentNameError"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="groupName">المجموعة</label>
+                        <input type="text" id="groupName" name="groupName" required>
+                        <span class="error-message" id="groupNameError"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="amount">المبلغ (جنيه)</label>
+                        <input type="number" id="amount" name="amount" min="1" step="0.01" required>
+                        <span class="error-message" id="amountError"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="paymentDate">تاريخ الدفع</label>
+                        <input type="date" id="paymentDate" name="paymentDate" required>
+                        <span class="error-message" id="paymentDateError"></span>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i>
+                        حفظ الدفعة
+                    </button>
+                </form>
+            </div>
+
+            <!-- Monthly Report Page -->
+            <div class="page" id="monthly-report">
+                <div class="page-header">
+                    <h2>كشف الشهر</h2>
+                    <div class="page-actions">
+                        <select id="monthFilter" class="form-select">
+                            <option value="">اختر الشهر</option>
+                        </select>
+                        <input type="text" id="searchInput" placeholder="ابحث عن طالب أو مجموعة..." class="form-input">
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="payments-table" id="paymentsTable">
+                        <thead>
+                            <tr>
+                                <th>اسم الطالب</th>
+                                <th>المجموعة</th>
+                                <th>المبلغ</th>
+                                <th>التاريخ</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsTableBody">
+                            <tr>
+                                <td colspan="5" class="no-data">لا توجد دفعات لعرضها</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="total-summary">
+                    <h3>إجمالي الشهر: <span id="monthlyTotal">0 جنيه</span></h3>
+                </div>
+            </div>
+
+            <!-- Statistics Page -->
+            <div class="page" id="statistics">
+                <div class="page-header">
+                    <h2>الإحصائيات والرسومات البيانية</h2>
+                </div>
+                
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>إجمالي الدخل الشهري</h3>
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>توزيع الدخل حسب المجموعات</h3>
+                        <canvas id="groupsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Page -->
+            <div class="page" id="search">
+                <div class="page-header">
+                    <h2>البحث المتقدم</h2>
+                </div>
+                
+                <div class="search-form">
+                    <input type="text" id="advancedSearchInput" placeholder="ابحث عن اسم الطالب..." class="form-input">
+                    <button id="advancedSearchBtn" class="btn-primary">
+                        <i class="fas fa-search"></i>
+                        بحث
+                    </button>
+                </div>
+                
+                <div class="search-results" id="searchResults">
+                    <p class="no-data">أدخل اسم الطالب للبحث عن تاريخ دفعاته</p>
+                </div>
+            </div>
+
+            <!-- Guest Management Page -->
+            <div class="page" id="guest-management">
+                <div class="page-header">
+                    <h2>إدارة أكواد الضيوف</h2>
+                </div>
+                
+                <div class="guest-management-container">
+                    <div class="current-codes">
+                        <h3>الأكواد الحالية</h3>
+                        <div id="guestCodesList" class="guest-codes-list"></div>
+                    </div>
+                    <div class="add-code-section">
+                        <h3>إضافة كود جديد</h3>
+                        <form onsubmit="app.generateGuestCode(event)">
+                            <div class="form-group">
+                                <label>وصف الكود (اختياري):</label>
+                                <input type="text" id="codeDescription" placeholder="مثال: كود للأهالي">
+                            </div>
+                            <button type="submit" class="btn btn-primary">إنشاء كود جديد</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Page -->
+            <div class="page" id="export">
+                <div class="page-header">
+                    <h2>تصدير البيانات</h2>
+                </div>
+                
+                <div class="export-options">
+                    <div class="export-card">
+                        <h3>تصدير كشف شهري</h3>
+                        <p>صدر بيانات شهر محدد إلى ملف Excel</p>
+                        <select id="exportMonthSelect" class="form-select">
+                            <option value="">اختر الشهر</option>
+                        </select>
+                        <button id="exportMonthlyBtn" class="btn-secondary">
+                            <i class="fas fa-file-excel"></i>
+                            تصدير الشهر
+                        </button>
+                    </div>
+                    
+                    <div class="export-card">
+                        <h3>تصدير جميع البيانات</h3>
+                        <p>صدر جميع البيانات إلى ملف Excel</p>
+                        <button id="exportAllBtn" class="btn-secondary">
+                            <i class="fas fa-download"></i>
+                            تصدير الكل
+                        </button>
+                    </div>
+                    
+                    <div class="export-card">
+                        <h3>تقرير PDF</h3>
+                        <p>إنشاء تقرير شهري بصيغة PDF</p>
+                        <select id="pdfMonthSelect" class="form-select">
+                            <option value="">اختر الشهر</option>
+                        </select>
+                        <button id="generatePdfBtn" class="btn-primary">
+                            <i class="fas fa-file-pdf"></i>
+                            إنشاء تقرير
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="toast-icon"></i>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
